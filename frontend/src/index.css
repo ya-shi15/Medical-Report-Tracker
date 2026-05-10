@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans bg-bg text-text min-h-screen flex flex-col;
+  }
+  h1, h2, h3, h4 {
+    @apply font-serif;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply px-[22px] py-[10px] rounded-[10px] text-[0.9rem] font-medium cursor-pointer border-none transition-all duration-200 font-sans inline-flex items-center justify-center;
+  }
+  .btn-primary {
+    @apply bg-blue text-white hover:bg-blue-dark hover:-translate-y-px hover:shadow-[0_4px_16px_rgba(26,111,191,.3)];
+  }
+  .btn-outline {
+    @apply bg-transparent text-blue border-[1.5px] border-solid border-blue hover:bg-blue-light;
+  }
+  .btn-lg {
+    @apply px-[32px] py-[14px] text-[1rem] rounded-lg;
+  }
+  .btn-sm {
+    @apply px-[14px] py-[7px] text-[0.825rem] rounded-[8px];
+  }
+  .btn-ghost {
+    @apply bg-transparent text-text-secondary border-none hover:bg-bg;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-[#b91c1c];
+  }
+  
+  .btn-white {
+    @apply bg-white text-blue-dark px-[32px] py-[14px] rounded-lg font-semibold text-[1rem] cursor-pointer border-none transition-all duration-200 font-sans hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,0,0,.2)];
+  }
+  .btn-glass {
+    @apply bg-white/15 text-white px-[32px] py-[14px] rounded-lg font-medium text-[1rem] cursor-pointer border-[1.5px] border-solid border-white/30 transition-all duration-200 font-sans backdrop-blur-[8px] hover:bg-white/25 flex items-center gap-[6px];
+  }
+
+  /* Forms */
+  .form-group {
+    @apply mb-5;
+  }
+  .form-label {
+    @apply block text-[0.875rem] font-medium text-text mb-[6px];
+  }
+  .form-label span {
+    @apply text-danger;
+  }
+  .form-input {
+    @apply w-full px-[14px] py-[10px] border-[1.5px] border-solid border-border rounded-[10px] text-[0.9rem] font-sans bg-surface text-text transition-colors duration-200;
+  }
+  .form-input:focus {
+    @apply outline-none border-blue shadow-[0_0_0_3px_rgba(26,111,191,.1)];
+  }
+  .form-row {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-4;
+  }
+  
+  /* Cards & Badges */
+  .card {
+    @apply bg-surface rounded-xl border border-solid border-border shadow p-6;
+  }
+  .badge {
+    @apply inline-flex items-center px-[10px] py-[3px] rounded-full text-[0.75rem] font-medium;
+  }
+  .badge-normal {
+    @apply bg-success-bg text-success;
+  }
+  .badge-high {
+    @apply bg-danger-bg text-danger;
+  }
+  .badge-borderline {
+    @apply bg-warn-bg text-warn;
+  }
+  
+  /* Upload Zone */
+  .upload-zone {
+    @apply border-2 border-dashed border-border-dark rounded-lg p-8 text-center cursor-pointer transition-all duration-200 bg-blue-light hover:border-blue hover:bg-[#d8ebfb];
+  }
+}
