@@ -1,14 +1,20 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import API from '../services/api';
+import { isAuthenticated } from '../utils/auth';
 
 export default function Navbar({ openUpload }) {
 
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const isLoggedIn = isAuthenticated();
 
   const [initials, setInitials] = useState('U');
 
   useEffect(() => {
+
+    if (!isLoggedIn) return;
 
     const loadUser = async () => {
 
@@ -37,7 +43,7 @@ export default function Navbar({ openUpload }) {
 
     loadUser();
 
-  }, []);
+  }, [isLoggedIn]);
 
   const getLinkClass = (path) => {
 
@@ -68,36 +74,61 @@ export default function Navbar({ openUpload }) {
           Medi
           <span className="text-blue">
             Track
-          </span>
-          {' '}AI
+          </span>{' '}
+          AI
         </span>
 
       </Link>
 
-      <div className="nav-links flex gap-2">
+      {isLoggedIn ? (
 
-        <Link
-          to="/"
-          className={getLinkClass('/')}
-        >
-          Home
-        </Link>
+        <>
+          <div className="nav-links flex gap-2">
 
-        <Link
-          to="/history"
-          className={getLinkClass('/history')}
-        >
-          History
-        </Link>
+            <Link
+              to="/"
+              className={getLinkClass('/')}
+            >
+              Home
+            </Link>
 
-      </div>
+            <Link
+              to="/history"
+              className={getLinkClass('/history')}
+            >
+              History
+            </Link>
 
-      <Link
-        to="/profile"
-        className="nav-avatar w-9 h-9 rounded-full bg-blue text-white flex items-center justify-center font-semibold text-sm cursor-pointer border-none no-underline"
-      >
-        {initials}
-      </Link>
+          </div>
+
+          <Link
+            to="/profile"
+            className="nav-avatar w-9 h-9 rounded-full bg-blue text-white flex items-center justify-center font-semibold text-sm cursor-pointer border-none no-underline"
+          >
+            {initials}
+          </Link>
+        </>
+
+      ) : (
+
+        <div className="flex items-center gap-3">
+
+          <button
+            onClick={() => navigate('/auth')}
+            className="px-4 py-2 rounded-lg text-sm font-medium border border-border hover:bg-bg transition-all"
+          >
+            Login
+          </button>
+
+          <button
+            onClick={() => navigate('/auth')}
+            className="px-5 py-2 rounded-lg bg-blue text-white text-sm font-medium hover:opacity-90 transition-all"
+          >
+            Get Started
+          </button>
+
+        </div>
+      )}
 
     </nav>
   );

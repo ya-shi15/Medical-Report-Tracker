@@ -26,6 +26,7 @@ export default function Profile() {
   });
 
 
+
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -73,17 +74,6 @@ export default function Profile() {
           phone: userData.phone || '',
         });
 
-        const preferences = profileRes.data.preferences;
-
-        if (preferences) {
-
-          setToggles({
-            email: preferences.email_notifications,
-            reminders: preferences.followup_reminders,
-            weekly: preferences.weekly_summary,
-            twoFactor: preferences.two_factor_auth,
-          });
-        }
 
         setReportCount(
           reportsRes.data?.reports?.length || 0
@@ -167,9 +157,16 @@ export default function Profile() {
 
     try {
 
+      const localDate = new Date(
+        reminderForm.remind_at
+      );
+
       const response = await API.post(
         '/reminders',
-        reminderForm
+        {
+          ...reminderForm,
+          remind_at: localDate.toISOString(),
+        }
       );
 
       setReminders(prev => [
@@ -603,7 +600,10 @@ export default function Profile() {
                   <div className="text-sm text-text-secondary mt-1">
                     {new Date(
                       reminder.remind_at
-                    ).toLocaleString()}
+                    ).toLocaleString('en-IN', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
                   </div>
 
                   <div className="text-xs text-text-muted mt-1">

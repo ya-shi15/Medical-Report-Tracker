@@ -32,50 +32,55 @@ function App() {
 
   useEffect(() => {
 
-    const checkReminders = async () => {
+   const checkReminders = async () => {
 
-      try {
+  try {
 
-        const response = await API.get(
-          '/reminders'
+    const token = localStorage.getItem('token');
+
+    if (!token) return;
+
+    const response = await API.get('/reminders');
+
+    const reminders =
+      response.data?.reminders || [];
+
+    const now = new Date();
+
+    for (const reminder of reminders) {
+
+      const reminderTime = new Date(
+        reminder.remind_at
+      );
+
+      const alreadyShown =
+        localStorage.getItem(
+          `shown_${reminder._id}`
         );
 
-        const reminders =
-          response.data?.reminders || [];
+      if (
+        !alreadyShown &&
+        reminderTime <= now
+      ) {
 
-        const now = new Date();
+        setActiveReminder(reminder);
 
-        for (const reminder of reminders) {
+        localStorage.setItem(
+          `shown_${reminder._id}`,
+          'true'
+        );
 
-          const reminderTime = new Date(
-            reminder.remind_at
-          );
-
-          const alreadyShown =
-            localStorage.getItem(
-              `shown_${reminder._id}`
-            );
-
-          if (
-            !alreadyShown &&
-            reminderTime <= now
-          ) {
-
-            setActiveReminder(reminder);
-
-            localStorage.setItem(
-              `shown_${reminder._id}`,
-              'true'
-            );
-
-            break;
-          }
-        }
-
-      } catch (err) {
-        console.log(err);
+        break;
       }
-    };
+    }
+
+  } catch (err) {
+
+    console.log(
+      err.response?.data || err.message
+    );
+  }
+};
 
     checkReminders();
 
@@ -97,13 +102,11 @@ function App() {
           <Route path="/auth" element={<Auth />} />
 
           <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home openUpload={openUpload} />
-              </ProtectedRoute>
-            }
-          />
+  path="/"
+  element={
+    <Home openUpload={openUpload} />
+  }
+/>
 
           <Route
             path="/report"

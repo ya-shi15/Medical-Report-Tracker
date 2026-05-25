@@ -263,7 +263,7 @@ export default function UploadModal({ isOpen, onClose, onUploadStart }) {
             <div className="form-group">
 
               <label className="form-label">
-                Doctor Name
+                Doctor Name <span>*</span>
               </label>
 
               <input
@@ -284,7 +284,7 @@ export default function UploadModal({ isOpen, onClose, onUploadStart }) {
             <div className="form-group">
 
               <label className="form-label">
-                Lab / Hospital
+                Lab / Hospital <span>*</span>
               </label>
 
               <input
@@ -309,7 +309,7 @@ export default function UploadModal({ isOpen, onClose, onUploadStart }) {
             <div className="form-group">
 
               <label className="form-label">
-                Report Type
+                Report Type <span>*</span>
               </label>
 
               <select
@@ -362,7 +362,7 @@ export default function UploadModal({ isOpen, onClose, onUploadStart }) {
             <div className="form-group">
 
               <label className="form-label">
-                Report Date
+                Report Date <span>*</span>
               </label>
 
               <input
