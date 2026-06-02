@@ -22,6 +22,12 @@ export default function Report({ openUpload }) {
 
   const [isTyping, setIsTyping] = useState(false);
 
+  const [isListening, setIsListening] = useState(false);
+
+  const recognitionRef = useRef(null);
+
+  const synthRef = useRef(window.speechSynthesis);
+
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -75,13 +81,13 @@ export default function Report({ openUpload }) {
 
         if (response.data?.messages?.length) {
 
-  const formattedMessages =
-    response.data.messages.map((msg, index) => ({
-            id: index + 1,
-            type: msg.role === 'user' ? 'user' : 'bot',
-            text: msg.message,
-            time: 'Just now',
-          }));
+          const formattedMessages =
+            response.data.messages.map((msg, index) => ({
+              id: index + 1,
+              type: msg.role === 'user' ? 'user' : 'bot',
+              text: msg.message,
+              time: 'Just now',
+            }));
 
           setMessages(formattedMessages);
         }
@@ -131,12 +137,83 @@ export default function Report({ openUpload }) {
 
       setMessages(prev => [...prev, botReply]);
 
+      const utterance =
+        new SpeechSynthesisUtterance(
+          botReply.text
+        );
+
+      utterance.rate = 1;
+
+      utterance.pitch = 1;
+
+      synthRef.current.speak(
+        utterance
+      );
+
     } catch (err) {
 
       setIsTyping(false);
 
       console.log(err);
     }
+  };
+
+  useEffect(() => {
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) return;
+
+    const recognition =
+      new SpeechRecognition();
+
+    recognition.continuous = false;
+
+    recognition.lang = 'en-US';
+
+    recognition.interimResults = false;
+
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognition.onerror = () => {
+      setIsListening(false);
+    };
+
+    recognition.onresult = (event) => {
+
+      const transcript =
+        event.results[0][0].transcript;
+
+      setInputValue(transcript);
+    };
+
+    recognitionRef.current =
+      recognition;
+
+  }, []);
+
+  const startListening = () => {
+
+    if (!recognitionRef.current) {
+
+      alert(
+        'Voice recognition not supported in this browser'
+      );
+
+      return;
+    }
+
+    recognitionRef.current.start();
   };
 
   const handleKeyDown = (e) => {
@@ -287,13 +364,12 @@ export default function Report({ openUpload }) {
                         {test.formatted_value}
                       </div>
 
-                      <div className={`text-sm ${
-                        test.status === 'High Risk'
+                      <div className={`text-sm ${test.status === 'High Risk'
                           ? 'text-danger'
                           : test.status === 'Borderline'
-                          ? 'text-warn'
-                          : 'text-success'
-                      }`}>
+                            ? 'text-warn'
+                            : 'text-success'
+                        }`}>
                         {test.status}
                       </div>
 
@@ -304,13 +380,12 @@ export default function Report({ openUpload }) {
                   <div className="bg-bg rounded-lg h-2 overflow-hidden">
 
                     <div
-                      className={`h-full ${
-                        test.status === 'High Risk'
+                      className={`h-full ${test.status === 'High Risk'
                           ? 'bg-danger'
                           : test.status === 'Borderline'
-                          ? 'bg-warn'
-                          : 'bg-success'
-                      }`}
+                            ? 'bg-warn'
+                            : 'bg-success'
+                        }`}
                       style={{
                         width: `${test.visual_percentage}%`
                       }}
@@ -339,15 +414,14 @@ export default function Report({ openUpload }) {
 
                   <div
                     key={index}
-                    className={`p-5 rounded-xl border-l-4 ${
-                      insight.level === 'Danger'
+                    className={`p-5 rounded-xl border-l-4 ${insight.level === 'Danger'
                         ? 'border-danger bg-danger-bg'
                         : insight.level === 'Warning'
-                        ? 'border-warn bg-warn-bg'
-                        : insight.level === 'Success'
-                        ? 'border-success bg-success-bg'
-                        : 'border-blue bg-blue-light'
-                    }`}
+                          ? 'border-warn bg-warn-bg'
+                          : insight.level === 'Success'
+                            ? 'border-success bg-success-bg'
+                            : 'border-blue bg-blue-light'
+                      }`}
                   >
 
                     <h4 className="font-sans text-[0.875rem] font-semibold mb-1">
@@ -396,11 +470,10 @@ export default function Report({ openUpload }) {
 
               <div
                 key={msg.id}
-                className={`max-w-[80%] px-3.5 py-2.5 rounded-xl text-[0.875rem] leading-relaxed ${
-                  msg.type === 'bot'
+                className={`max-w-[80%] px-3.5 py-2.5 rounded-xl text-[0.875rem] leading-relaxed ${msg.type === 'bot'
                     ? 'bg-bg text-text rounded-bl-sm self-start'
                     : 'bg-blue text-white rounded-br-sm self-end'
-                }`}
+                  }`}
               >
 
                 {msg.text}
@@ -418,19 +491,56 @@ export default function Report({ openUpload }) {
 
           </div>
 
-          <div className="px-5 py-4 border-t border-border flex gap-2">
+          <div className="px-5 py-4 border-t border-border flex items-center gap-2">
 
             <input
               type="text"
-              className="flex-1 px-3.5 py-2.5 border-[1.5px] border-solid border-border rounded-full text-[0.875rem] font-sans bg-bg transition-colors focus:outline-none focus:border-blue"
-              placeholder="Ask about your report…"
+              className="flex-1 px-4 py-3 border-[1.5px] border-solid border-border rounded-full text-[0.875rem] font-sans bg-bg transition-colors focus:outline-none focus:border-blue"
+              placeholder={
+                isListening
+                  ? 'Listening...'
+                  : 'Ask about your report…'
+              }
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onChange={(e) =>
+                setInputValue(e.target.value)
+              }
               onKeyDown={handleKeyDown}
             />
 
             <button
-              className="w-10 h-10 rounded-full bg-blue border-none cursor-pointer flex items-center justify-center transition-colors hover:bg-blue-dark shrink-0"
+              className={`w-11 h-11 rounded-full border-none cursor-pointer flex items-center justify-center transition-all shrink-0 ${isListening
+                  ? 'bg-danger animate-pulse'
+                  : 'bg-bg hover:bg-blue-light'
+                }`}
+              onClick={startListening}
+            >
+
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={
+                  isListening
+                    ? 'white'
+                    : '#1a6fbf'
+                }
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+
+            </button>
+
+            <button
+              className="w-11 h-11 rounded-full bg-blue border-none cursor-pointer flex items-center justify-center transition-colors hover:bg-blue-dark shrink-0 text-white text-lg"
               onClick={() => handleSend(inputValue)}
             >
               →
