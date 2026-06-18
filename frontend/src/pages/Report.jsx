@@ -26,6 +26,8 @@ export default function Report({ openUpload }) {
 
   const recognitionRef = useRef(null);
 
+  const transcriptRef = useRef("");
+
   const synthRef = useRef(window.speechSynthesis);
 
   const messagesEndRef = useRef(null);
@@ -159,18 +161,17 @@ export default function Report({ openUpload }) {
   };
 
   useEffect(() => {
-
     const SpeechRecognition =
       window.SpeechRecognition ||
       window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) return;
 
-    const recognition =
-      new SpeechRecognition();
+    const recognition = new SpeechRecognition();
 
-    recognition.continuous = true;
-    recognition.interimResults = true;
+    // continuous false rakhne se bolna stop karte hi automatic result finalise ho jata hai
+    recognition.continuous = false;
+    recognition.interimResults = false;
     recognition.lang = "en-IN";
 
     recognition.onstart = () => {
@@ -183,11 +184,9 @@ export default function Report({ openUpload }) {
       const transcript =
         event.results[event.results.length - 1][0].transcript;
 
-      console.log("RESULT:", transcript);
+      transcriptRef.current = transcript;
 
       setInputValue(transcript);
-
-      handleSend(transcript);
     };
 
     recognition.onerror = (e) => {
@@ -196,14 +195,30 @@ export default function Report({ openUpload }) {
     };
 
     recognition.onend = () => {
+
       console.log("ENDED");
+
       setIsListening(false);
+
+      if (transcriptRef.current.trim()) {
+
+        handleSend(
+          transcriptRef.current
+        );
+
+        transcriptRef.current = "";
+      }
     };
 
-    recognitionRef.current =
-      recognition;
+    recognitionRef.current = recognition;
 
-  }, []);
+    // Cleanup to prevent multiple instances
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+    };
+  }, [reportId]); // Dependency update to ensure scope remains fresh
 
   const startListening = () => {
 

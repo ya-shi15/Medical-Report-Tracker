@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import API from '../services/api'
 import { saveAuth } from '../utils/auth'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 export default function Auth() {
-  const [tab, setTab] = useState('login')
+const [searchParams] = useSearchParams();
+
+const [tab, setTab] = useState(
+  searchParams.get('tab') || 'login'
+);
   const navigate = useNavigate()
 
   const [loading, setLoading] = useState(false)

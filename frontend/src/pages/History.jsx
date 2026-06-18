@@ -176,14 +176,11 @@ export default function History({ openUpload }) {
   };
 
   return (
-    <div className="max-w-[900px] mx-auto p-8 flex-1 w-full">
-
-      <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
-
+    <div className="max-w-[900px] mx-auto p-4 sm:p-6 md:p-8 flex-1 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
 
-          <h2 className="text-[1.75rem] font-serif">
-            Report History
+          <h2 className="text-2xl md:text-[1.75rem] font-serif">            Report History
           </h2>
 
           <p className="text-text-secondary text-sm mt-1">
@@ -193,12 +190,12 @@ export default function History({ openUpload }) {
         </div>
 
         <button
-          className="btn btn-primary"
+          className="btn btn-primary w-full sm:w-auto"
           onClick={openUpload}
         >
           <span className="flex items-center gap-1.5">
             <svg width="16" height="16" viewBox="0 0 24 24" className="fill-current">
-              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
             </svg>
 
             New Report
@@ -211,15 +208,14 @@ export default function History({ openUpload }) {
 
         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted">
           <svg width="16" height="16" viewBox="0 0 24 24" className="fill-current">
-            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
           </svg>
         </span>
 
         <input
           type="text"
           placeholder="Search by test name, doctor, or date…"
-          className="w-full py-3 pr-4 pl-11 border-[1.5px] border-solid border-border rounded-xl text-[0.95rem] font-sans bg-white focus:outline-none focus:border-blue transition-colors"
-          value={searchTerm}
+          className="w-full py-3 pr-4 pl-11 border-[1.5px] border-solid border-border rounded-xl text-sm md:text-[0.95rem] font-sans bg-white focus:outline-none focus:border-blue transition-colors" value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
@@ -257,32 +253,30 @@ export default function History({ openUpload }) {
 
                   <div
                     key={item._id}
-                    className="flex items-center gap-4 p-4 bg-white rounded-xl border border-border mb-2 cursor-pointer transition-all hover:border-blue-mid hover:shadow"
-                    onClick={() => openReport(item._id)}
+                    className="flex items-center gap-3 md:gap-4 p-3 md:p-4 bg-white rounded-xl border border-border mb-2 cursor-pointer transition-all hover:border-blue-mid hover:shadow" onClick={() => openReport(item._id)}
                   >
 
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-xl ${getIconClass(item.report_type)}`}>
+                    <div
+                      className={`w-10 h-10 md:w-11 md:h-11 rounded-xl flex items-center justify-center shrink-0 text-lg md:text-xl ${getIconClass(item.report_type)}`}
+                    >
                       {getIcon(item.report_type)}
                     </div>
 
                     <div className="flex-1">
 
-                      <div className="font-medium text-[0.95rem] mb-0.5">
-                        {item.title || formatReportType(item.report_type)}
+                      <div className="font-medium text-sm md:text-[0.95rem] mb-0.5 break-words">                        {item.title || formatReportType(item.report_type)}
                       </div>
 
-                      <div className="text-[0.8rem] text-text-secondary">
-                        {item.doctor_name || 'Unknown Doctor'}
+                      <div className="text-xs md:text-[0.8rem] text-text-secondary break-words">                        {item.doctor_name || 'Unknown Doctor'}
                         {' · '}
                         {item.lab_name || 'Unknown Lab'}
                       </div>
 
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
 
-                      <div className="text-[0.75rem] text-text-muted mb-1">
-
+                      <div className="text-[0.65rem] md:text-[0.75rem] text-text-muted mb-1">
                         {new Date(item.report_date).toLocaleDateString(
                           'en-IN',
                           {
@@ -294,8 +288,7 @@ export default function History({ openUpload }) {
 
                       </div>
 
-                      <span className={`badge ${badge.class} text-[0.75rem]`}>
-                        {badge.text}
+                      <span className={`badge ${badge.class} text-[0.65rem] md:text-[0.75rem] whitespace-nowrap`}>                        {badge.text}
                       </span>
 
                     </div>
