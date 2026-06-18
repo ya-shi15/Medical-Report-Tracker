@@ -169,32 +169,35 @@ export default function Report({ openUpload }) {
     const recognition =
       new SpeechRecognition();
 
-    recognition.continuous = false;
-
-    recognition.lang = 'en-US';
-
-    recognition.interimResults = false;
-
-    recognition.maxAlternatives = 1;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-IN";
 
     recognition.onstart = () => {
+      console.log("STARTED");
       setIsListening(true);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    recognition.onerror = () => {
-      setIsListening(false);
     };
 
     recognition.onresult = (event) => {
 
       const transcript =
-        event.results[0][0].transcript;
+        event.results[event.results.length - 1][0].transcript;
+
+      console.log("RESULT:", transcript);
 
       setInputValue(transcript);
+
+      handleSend(transcript);
+    };
+
+    recognition.onerror = (e) => {
+      console.log("ERROR:", e.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      console.log("ENDED");
+      setIsListening(false);
     };
 
     recognitionRef.current =
@@ -205,15 +208,22 @@ export default function Report({ openUpload }) {
   const startListening = () => {
 
     if (!recognitionRef.current) {
-
-      alert(
-        'Voice recognition not supported in this browser'
-      );
-
+      alert("Speech recognition not supported");
       return;
     }
 
-    recognitionRef.current.start();
+    try {
+
+      if (isListening) {
+        recognitionRef.current.stop();
+        return;
+      }
+
+      recognitionRef.current.start();
+
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -365,10 +375,10 @@ export default function Report({ openUpload }) {
                       </div>
 
                       <div className={`text-sm ${test.status === 'High Risk'
-                          ? 'text-danger'
-                          : test.status === 'Borderline'
-                            ? 'text-warn'
-                            : 'text-success'
+                        ? 'text-danger'
+                        : test.status === 'Borderline'
+                          ? 'text-warn'
+                          : 'text-success'
                         }`}>
                         {test.status}
                       </div>
@@ -381,10 +391,10 @@ export default function Report({ openUpload }) {
 
                     <div
                       className={`h-full ${test.status === 'High Risk'
-                          ? 'bg-danger'
-                          : test.status === 'Borderline'
-                            ? 'bg-warn'
-                            : 'bg-success'
+                        ? 'bg-danger'
+                        : test.status === 'Borderline'
+                          ? 'bg-warn'
+                          : 'bg-success'
                         }`}
                       style={{
                         width: `${test.visual_percentage}%`
@@ -415,12 +425,12 @@ export default function Report({ openUpload }) {
                   <div
                     key={index}
                     className={`p-5 rounded-xl border-l-4 ${insight.level === 'Danger'
-                        ? 'border-danger bg-danger-bg'
-                        : insight.level === 'Warning'
-                          ? 'border-warn bg-warn-bg'
-                          : insight.level === 'Success'
-                            ? 'border-success bg-success-bg'
-                            : 'border-blue bg-blue-light'
+                      ? 'border-danger bg-danger-bg'
+                      : insight.level === 'Warning'
+                        ? 'border-warn bg-warn-bg'
+                        : insight.level === 'Success'
+                          ? 'border-success bg-success-bg'
+                          : 'border-blue bg-blue-light'
                       }`}
                   >
 
@@ -471,8 +481,8 @@ export default function Report({ openUpload }) {
               <div
                 key={msg.id}
                 className={`max-w-[80%] px-3.5 py-2.5 rounded-xl text-[0.875rem] leading-relaxed ${msg.type === 'bot'
-                    ? 'bg-bg text-text rounded-bl-sm self-start'
-                    : 'bg-blue text-white rounded-br-sm self-end'
+                  ? 'bg-bg text-text rounded-bl-sm self-start'
+                  : 'bg-blue text-white rounded-br-sm self-end'
                   }`}
               >
 
@@ -510,8 +520,8 @@ export default function Report({ openUpload }) {
 
             <button
               className={`w-11 h-11 rounded-full border-none cursor-pointer flex items-center justify-center transition-all shrink-0 ${isListening
-                  ? 'bg-danger animate-pulse'
-                  : 'bg-bg hover:bg-blue-light'
+                ? 'bg-danger animate-pulse'
+                : 'bg-bg hover:bg-blue-light'
                 }`}
               onClick={startListening}
             >
